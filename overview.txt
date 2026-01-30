@@ -1,0 +1,603 @@
+News Portal Web Application - Requirements Document
+
+1. PROJECT OVERVIEW
+Project Name: News Portal Web App
+Tech Stack: Laravel (Backend API) + React (Frontend)
+Database: MySQL/PostgreSQL
+Target Users: Readers, Journalists, Editors, Admins
+Purpose: A modern news portal where users can read, search, and filter news articles. Admin/editors can create, edit, and publish news content.
+
+2. CORE FEATURES
+2.1 Public Features (For All Users)
+2.1.1 News Feed/Homepage
+
+ Display latest news articles in a feed
+ Show featured/trending articles at the top
+ Pagination (load 10-20 articles per page)
+ Articles sorted by publish date (newest first)
+ Article preview with image, title, excerpt, author, publish date
+
+2.1.2 Article View
+
+ Full article page with:
+
+Article title
+Featured image
+Author name with bio
+Publish date and last updated date
+Category/tags
+Full article content
+View count
+Social share buttons (Facebook, Twitter, WhatsApp)
+
+
+
+2.1.3 Search Functionality
+
+ Search articles by title or content
+ Search results with pagination
+ Search suggestions/autocomplete
+ "No results found" message
+
+2.1.4 Category/Filter
+
+ Browse articles by category (Tech, Sports, Politics, Entertainment, etc.)
+ Browse articles by tags
+ Filter by date range
+ Category pages showing all articles in that category
+
+2.1.5 Comments Section
+
+ View comments on articles
+ Display comments count
+ Comment sorting (newest/oldest)
+ Nested replies (comments on comments)
+ User can comment only if logged in
+
+2.1.6 User Registration & Authentication
+
+ Sign up with email and password
+ Email verification
+ Login/logout
+ Password reset via email
+ Remember me functionality
+ Social login (optional: Google, Facebook)
+
+2.1.7 User Profile
+
+ View user profile (public)
+ Edit own profile (name, bio, avatar)
+ View articles posted by a user
+ Follow/unfollow writers
+
+2.1.8 Notifications
+
+ Newsletter subscription
+ Email notifications for new articles in favorite categories
+ Comment notifications
+ Like notifications
+
+2.2 Editor/Author Features
+2.2.1 Article Management
+
+ Create new article with:
+
+Title
+Content (rich text editor)
+Featured image
+Excerpt/description
+Category
+Tags
+Publish date (schedule future articles)
+SEO meta description
+Slug (URL-friendly)
+
+
+ Edit own articles (before published)
+ Delete own articles (before published)
+ Save as draft
+ Preview article before publishing
+ Publish article (submit for approval or auto-publish)
+
+2.2.2 Analytics/Dashboard
+
+ View article view count
+ View article likes/engagement
+ View comments on own articles
+ List of all articles authored by them (draft, published, archived)
+
+2.3 Admin Features
+2.3.1 Article Moderation
+
+ Approve/reject articles submitted by editors
+ Edit any article before publishing
+ Delete published articles
+ Feature/unfeatured articles
+ View all pending articles for review
+
+2.3.2 User Management
+
+ View all users (list)
+ Ban/unban users
+ Remove users
+ Assign roles (reader, editor, admin)
+ View user activity/stats
+
+2.3.3 Category Management
+
+ Create new categories
+ Edit categories
+ Delete categories
+ View articles in each category
+
+2.3.4 Comment Moderation
+
+ View all comments
+ Delete inappropriate comments
+ Flag/report comments
+ Block users from commenting
+
+2.3.5 Dashboard/Analytics
+
+ Total articles published
+ Total users
+ Total views (all articles combined)
+ Most viewed articles
+ Most active users
+ Dashboard charts/graphs
+
+2.3.6 Settings
+
+ Site name/logo
+ Email configuration
+ Notification settings
+ Article moderation rules
+
+
+3. TECHNICAL REQUIREMENTS
+3.1 Backend (Laravel API)
+3.1.1 Database Tables
+Users Table
+├── id (Primary Key)
+├── name
+├── email (Unique)
+├── password (Hashed)
+├── avatar
+├── bio
+├── role (reader, editor, admin)
+├── is_banned (Boolean)
+├── email_verified_at
+├── created_at
+└── updated_at
+
+Articles Table
+├── id (Primary Key)
+├── user_id (Foreign Key → Users)
+├── title
+├── slug (Unique)
+├── excerpt
+├── content
+├── featured_image
+├── category_id (Foreign Key → Categories)
+├── status (draft, pending, published, archived)
+├── view_count
+├── published_at
+├── created_at
+└── updated_at
+
+Categories Table
+├── id (Primary Key)
+├── name
+├── slug
+├── description
+├── icon/image (optional)
+├── created_at
+└── updated_at
+
+Tags Table
+├── id (Primary Key)
+├── name
+├── slug
+├── created_at
+└── updated_at
+
+Article_Tags (Pivot Table)
+├── article_id
+└── tag_id
+
+Comments Table
+├── id (Primary Key)
+├── article_id (Foreign Key → Articles)
+├── user_id (Foreign Key → Users)
+├── parent_id (For nested replies, Foreign Key → Comments)
+├── content
+├── is_approved (Boolean)
+├── created_at
+└── updated_at
+
+Likes Table
+├── id (Primary Key)
+├── article_id (Foreign Key → Articles)
+├── user_id (Foreign Key → Users)
+├── created_at
+└── updated_at
+
+Newsletter_Subscriptions Table
+├── id (Primary Key)
+├── user_id (Foreign Key → Users)
+├── category_id (Foreign Key → Categories)
+├── created_at
+└── updated_at
+3.1.2 API Endpoints (REST)
+Authentication
+
+POST /api/auth/register - Register new user
+POST /api/auth/login - Login user
+POST /api/auth/logout - Logout
+POST /api/auth/forgot-password - Send reset email
+POST /api/auth/reset-password - Reset password
+GET /api/auth/me - Get current user (requires token)
+
+Articles
+
+GET /api/articles - Get all articles (paginated, filterable)
+GET /api/articles/{id} - Get single article
+POST /api/articles - Create article (editors only)
+PUT /api/articles/{id} - Update article (author or admin only)
+DELETE /api/articles/{id} - Delete article (author or admin only)
+GET /api/articles/category/{categoryId} - Get articles by category
+GET /api/articles/search?q=keyword - Search articles
+POST /api/articles/{id}/publish - Publish article (admin only)
+GET /api/articles/{id}/similar - Get similar articles
+
+Categories
+
+GET /api/categories - Get all categories
+GET /api/categories/{id} - Get category with articles
+POST /api/categories - Create category (admin only)
+PUT /api/categories/{id} - Update category (admin only)
+DELETE /api/categories/{id} - Delete category (admin only)
+
+Tags
+
+GET /api/tags - Get all tags
+POST /api/tags - Create tag (admin only)
+
+Comments
+
+GET /api/articles/{id}/comments - Get comments for article
+POST /api/articles/{id}/comments - Add comment
+PUT /api/comments/{id} - Update comment
+DELETE /api/comments/{id} - Delete comment
+POST /api/comments/{id}/reply - Reply to comment
+
+Likes
+
+POST /api/articles/{id}/like - Like article
+DELETE /api/articles/{id}/like - Unlike article
+GET /api/articles/{id}/like-count - Get like count
+
+Users
+
+GET /api/users/{id} - Get user profile
+PUT /api/users/{id} - Update user profile
+GET /api/users/{id}/articles - Get articles by user
+POST /api/users/{id}/follow - Follow user (optional)
+DELETE /api/users/{id}/follow - Unfollow user
+
+Admin Dashboard
+
+GET /api/admin/stats - Dashboard statistics
+GET /api/admin/users - List all users
+POST /api/admin/users/{id}/ban - Ban user
+GET /api/admin/articles/pending - Get pending articles
+POST /api/admin/articles/{id}/approve - Approve article
+
+3.1.3 Authentication & Authorization
+
+ Use Laravel Sanctum for token-based authentication
+ Role-based access control (RBAC)
+ Users can only edit their own content
+ Editors can't edit other editors' articles (only admin)
+ Rate limiting on API endpoints
+
+3.1.4 Validation
+
+ Validate all input (title, content, email, etc.)
+ Return proper error messages
+ Password minimum requirements
+ Email format validation
+ Article slug uniqueness
+
+3.1.5 Error Handling
+
+ Proper HTTP status codes (200, 201, 400, 401, 403, 404, 500)
+ Consistent error response format
+ Logging errors to file
+ User-friendly error messages
+
+3.2 Frontend (React)
+3.2.1 Pages/Components
+
+ Homepage/Feed
+ Article detail page
+ Search results page
+ Category page
+ Author profile page
+ Login page
+ Register page
+ Forgot password page
+ User dashboard/profile edit
+ Editor dashboard (article management)
+ Admin dashboard (moderation, analytics)
+
+3.2.2 Responsive Design
+
+ Mobile responsive (works on phones, tablets, desktops)
+ Navigation responsive (hamburger menu on mobile)
+ Images responsive
+ Touch-friendly buttons/links
+
+3.2.3 UI/UX Requirements
+
+ Clean, modern design
+ Easy navigation
+ Dark mode toggle (optional)
+ Loading indicators
+ Error messages
+ Success messages
+ Confirmation dialogs for destructive actions
+
+3.2.4 Performance
+
+ Lazy load images
+ Code splitting
+ Caching strategies
+ Fast page load times
+
+
+4. NON-FUNCTIONAL REQUIREMENTS
+4.1 Security
+
+ HTTPS/SSL encryption
+ Password hashing (bcrypt)
+ CSRF protection
+ SQL injection prevention (use ORM)
+ XSS protection
+ Input sanitization
+ Secure headers (CORS, CSP)
+ Rate limiting
+ JWT token expiration
+
+4.2 Performance
+
+ API response time < 200ms
+ Page load time < 3 seconds
+ Support 1000+ concurrent users
+ Database query optimization
+ Caching (Redis optional)
+
+4.3 Scalability
+
+ Database indexing
+ Pagination for large datasets
+ API versioning (v1, v2, etc.)
+ Horizontal scaling ready
+
+4.4 Reliability
+
+ 99% uptime
+ Error logging and monitoring
+ Regular backups
+ Graceful error handling
+
+4.5 Maintainability
+
+ Clean code structure
+ Comments and documentation
+ Unit tests (at least 80% coverage)
+ Consistent naming conventions
+ Git version control
+
+
+5. OPTIONAL FEATURES
+
+ Article recommendation engine
+ User preferences/saved articles
+ Email newsletters
+ Social sharing counts
+ Article reading time estimate
+ Trending topics widget
+ Related articles sidebar
+ Advertisement spaces
+ Video articles support
+ Podcast integration
+ Multi-language support
+ Analytics dashboard (Google Analytics integration)
+ SEO optimization
+ RSS feed
+ Mobile app (React Native)
+
+
+6. DEVELOPMENT PHASES
+Phase 1: Core (Weeks 1-2)
+
+ Setup Laravel project structure
+ Create database schema
+ Implement authentication API
+ Create article CRUD API
+ Basic React frontend (Home, Login, Article view)
+
+Phase 2: Features (Weeks 3-4)
+
+ Comments API
+ Search functionality
+ Categories/Tags
+ User profiles
+ Editor dashboard
+
+Phase 3: Advanced (Weeks 5-6)
+
+ Admin dashboard
+ Analytics
+ Notifications
+ Article moderation
+ User management
+
+Phase 4: Polish (Week 7+)
+
+ Testing
+ Performance optimization
+ Security audit
+ Deployment
+ Documentation
+
+
+7. TECHNOLOGY STACK
+LayerTechnologyBackendLaravel 10+FrontendReact 18+DatabaseMySQL 8 or PostgreSQL 13+AuthenticationLaravel Sanctum + JWTAPIREST APIDeploymentAWS/Heroku/DigitalOceanVersion ControlGit/GitHubTestingPHPUnit (Laravel), Jest (React)
+
+8. USER ROLES & PERMISSIONS
+Reader
+
+ View articles
+ Search/filter articles
+ View author profiles
+ Comment on articles
+ Like articles
+ Subscribe to newsletter
+ Edit own profile
+
+Editor/Author
+
+All Reader permissions +
+ Create articles
+ Edit own articles (before published)
+ Submit articles for approval
+ View own article analytics
+ Delete own unpublished articles
+
+Admin
+
+All permissions
+ Approve/reject articles
+ Edit any article
+ Delete any article
+ Manage users (ban, remove)
+ Manage categories
+ Moderate comments
+ View site analytics
+ Configure settings
+
+
+9. DATABASE RELATIONSHIPS
+Users 1--→ M Articles
+Users 1--→ M Comments
+Users 1--→ M Likes
+Users 1--→ M Follows (User following User - optional)
+
+Articles M--→ 1 Category
+Articles M--→ M Tags (via article_tags pivot table)
+Articles 1--→ M Comments
+Articles 1--→ M Likes
+
+Categories 1--→ M Articles
+
+Tags M--→ M Articles
+
+Comments M--→ 1 Article
+Comments M--→ 1 User
+Comments 1--→ M Comments (self-referential for replies)
+
+Likes M--→ 1 Article
+Likes M--→ 1 User
+
+10. API RESPONSE FORMAT
+Successful Response
+json{
+  "success": true,
+  "message": "Operation successful",
+  "data": {
+    "id": 1,
+    "title": "Article Title",
+    "content": "..."
+  }
+}
+Error Response
+json{
+  "success": false,
+  "message": "Error occurred",
+  "errors": {
+    "title": ["Title is required"],
+    "email": ["Email must be valid"]
+  }
+}
+Paginated Response
+json{
+  "success": true,
+  "data": [...],
+  "pagination": {
+    "current_page": 1,
+    "per_page": 10,
+    "total": 100,
+    "last_page": 10
+  }
+}
+
+11. TESTING REQUIREMENTS
+
+ Unit tests for models
+ Feature tests for API endpoints
+ User authentication tests
+ Authorization tests
+ Form validation tests
+ React component tests
+ Integration tests
+
+
+12. DEPLOYMENT CHECKLIST
+
+ Environment variables configured
+ Database migrations run
+ Static files compressed
+ Cache cleared
+ Logs configured
+ Error monitoring setup (Sentry, etc.)
+ Backups configured
+ SSL certificate installed
+ CORS configured
+ Rate limiting enabled
+ Firewall rules set
+ Domain configured
+
+
+13. SUCCESS METRICS
+
+ All core features working
+ No critical bugs
+ API response time < 200ms
+ 95%+ test coverage
+ 100 Lighthouse score
+ User satisfaction > 4/5 stars
+ Zero security vulnerabilities
+
+
+14. CONSTRAINTS & ASSUMPTIONS
+
+Users have stable internet connection
+Browser support: Chrome, Firefox, Safari, Edge (latest 2 versions)
+Mobile devices: iOS 12+, Android 8+
+Images uploaded < 5MB
+Article content < 50,000 characters
+Daily active users: < 100,000
+
+
+15. GLOSSARY
+
+CRUD: Create, Read, Update, Delete
+API: Application Programming Interface
+JWT: JSON Web Tokens
+RBAC: Role-Based Access Control
+SEO: Search Engine Optimization
+REST: Representational State Transfer
+ORM: Object Relational Mapping (Eloquent)
+Sanctum: Laravel's API authentication package
